@@ -2926,7 +2926,7 @@ class student:
         
         try:
             # Check if API key is in environment variables
-            api_key = "AIzaSyBrNHRtMFniGGD2BUMrCTJE83G-6ALm6QY"
+            api_key = "your-api-key-gemini"
             if not api_key:
                 st.warning("Gemini API key not found. Please contact your administrator.")
                 return
