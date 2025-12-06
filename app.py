@@ -1076,7 +1076,7 @@ sql = SQL()
 SQL.create_all_tables()
 
 # Gemini AI Configuration
-GOOGLE_API_KEY = os.environ.get('GOOGLE_API_KEY') or "AIzaSyBrNHRtMFniGGD2BUMrCTJE83G-6ALm6QY"
+GOOGLE_API_KEY = os.environ.get('GOOGLE_API_KEY') or "your-api-key-gemini"
 
 try:
     genai.configure(api_key=GOOGLE_API_KEY)
@@ -1500,4 +1500,5 @@ def verify_handwriting():
         })
 
 if __name__ == '__main__':
+
     app.run(host='localhost', port=5000, debug=True)
