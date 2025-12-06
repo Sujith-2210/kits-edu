@@ -1,0 +1,25 @@
+{% block title %}Handwriting Verification{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>Handwriting Verification</h3>
+    </div>
+    <div class="card-body">
+        <form class="form" method="POST" enctype="multipart/form-data" action="{{ url_for('teacher_dashboard') }}">
+            <input type="hidden" name="action" value="handwriting_verification">
+            <div class="form-group">
+                <label for="answer_sheet">Upload Answer Sheet Image</label>
+                <input type="file" id="answer_sheet" name="answer_sheet" accept="image/*" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Verify Handwriting</button>
+        </form>
+        <!-- ...existing code for displaying results... -->
+        {% if result %}
+        <div class="verification-result mt-4">
+            <h4>Verification Result</h4>
+            <p>{{ result }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% block title %}Take Test{% endblock %}
+{% block content %}
+<div class="take-test-container">
+    <h2>Take Your Test</h2>
+    <form method="POST" action="{{ url_for('api_submit_test') }}">
+        <!-- Hidden input to send test_id with submission -->
+        <input type="hidden" name="test_id" value="{{ test_id }}">
+        {% for question in questions %}
+        <div class="question-block">
+            <p><strong>Q{{ question.question_no }}:</strong> {{ question.question }}</p>
+            <div class="options">
+                <label><input type="radio" name="q{{ question.question_no }}" value="{{ question.option_a }}" required> {{ question.option_a }}</label>
+                <label><input type="radio" name="q{{ question.question_no }}" value="{{ question.option_b }}" required> {{ question.option_b }}</label>
+                <label><input type="radio" name="q{{ question.question_no }}" value="{{ question.option_c }}" required> {{ question.option_c }}</label>
+                <label><input type="radio" name="q{{ question.question_no }}" value="{{ question.option_d }}" required> {{ question.option_d }}</label>
+            </div>
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" onclick="return confirm('Are you sure you want to submit the test? Once submitted, you cannot retake this test.')">Submit Test</button>
+    </form>
+</div>
+{% endblock %}

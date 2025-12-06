@@ -1,0 +1,397 @@
+
+
+{% block title %}IQ Test{% endblock %}
+
+{% block content %}
+<div class="iq-test-container">
+    <div class="card">
+        <div class="card-header">
+            <h2>IQ Assessment</h2>
+        </div>
+        <div class="card-body">
+            <div id="test-intro">
+                <p>This test will assess your cognitive abilities with 5 multiple-choice questions.</p>
+                <p>Your results will determine your learning path in the system.</p>
+                <button id="start-test" class="btn btn-primary" onclick="startTest()">Start Test</button>
+            </div>
+            
+            <div id="test-questions" style="display: none;">
+                <div id="debug-info" style="background-color: #f8f9fa; padding: 10px; margin-bottom: 10px;">
+                    <p>Questions loaded: <span id="question-count">0</span></p>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" id="test-progress"></div>
+                </div>
+                
+                <!-- Hardcoded test question as fallback -->
+                <div class="question" id="question-0" style="display: none;">
+                    <h4>Q1. If a sequence follows the pattern: 2, 6, 12, 20, 30, what is the next number?</h4>
+                    <div class="options">
+                        <label class="option-label">
+                            <input type="radio" name="q1" value="42"> 42
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q1" value="40"> 40
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q1" value="36"> 36
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q1" value="48"> 48
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="question" id="question-1" style="display: none;">
+                    <h4>Q2. Which number does not belong in this series: 2, 3, 5, 8, 12, 17, 23?</h4>
+                    <div class="options">
+                        <label class="option-label">
+                            <input type="radio" name="q2" value="8"> 8
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q2" value="12"> 12
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q2" value="17"> 17
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q2" value="23"> 23
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="question" id="question-2" style="display: none;">
+                    <h4>Q3. Complete the analogy: Bird is to Sky as Fish is to...</h4>
+                    <div class="options">
+                        <label class="option-label">
+                            <input type="radio" name="q3" value="Scales"> Scales
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q3" value="Water"> Water
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q3" value="Swim"> Swim
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q3" value="Ocean"> Ocean
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="question" id="question-3" style="display: none;">
+                    <h4>Q4. If all Zorks are Morks, and some Morks are Borks, then...</h4>
+                    <div class="options">
+                        <label class="option-label">
+                            <input type="radio" name="q4" value="All Zorks are Borks"> All Zorks are Borks
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q4" value="Some Zorks are Borks"> Some Zorks are Borks
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q4" value="No Zorks are Borks"> No Zorks are Borks
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q4" value="All Borks are Zorks"> All Borks are Zorks
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="question" id="question-4" style="display: none;">
+                    <h4>Q5. What comes next in this pattern? 1, 4, 9, 16, 25, ...</h4>
+                    <div class="options">
+                        <label class="option-label">
+                            <input type="radio" name="q5" value="30"> 30
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q5" value="36"> 36
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q5" value="49"> 49
+                        </label><br>
+                        <label class="option-label">
+                            <input type="radio" name="q5" value="64"> 64
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Dynamically loaded questions - keep this for future use -->
+                {% if questions %}
+                    {% for q in questions %}
+                    <div class="question dynamic-question" id="dynamic-question-{{ loop.index0 }}" style="display: none;">
+                        <h4>Q{{ loop.index }}. {{ q.question }}</h4>
+                        <div class="options">
+                            {% for option in q.options %}
+                            <label class="option-label">
+                                <input type="radio" name="dq{{ loop.parent.loop.index }}" value="{{ option }}"> {{ option }}
+                            </label><br>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <div class="question-actions">
+                    <button class="btn btn-secondary prev-question" onclick="navigateQuestion(-1)">Previous</button>
+                    <button class="btn btn-primary next-question" onclick="navigateQuestion(1)">Next</button>
+                    <button class="btn btn-success submit-test" style="display: none;" onclick="submitTest()">Submit Test</button>
+                </div>
+            </div>
+            
+            <div id="test-results" style="display: none;">
+                <h3>IQ Test Results</h3>
+                <div class="results-content">
+                    <div class="score-circle" id="score-value"></div>
+                    <div class="level-badge" id="level-badge"></div>
+                </div>
+                <div class="level-description" id="level-description"></div>
+                <button id="save-results" class="btn btn-primary" onclick="saveResults()">Save Results</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Ensure buttons are clickable */
+button {
+    position: relative;
+    z-index: 10;
+    cursor: pointer !important;
+}
+
+/* Style for the progress bar */
+.progress-container {
+    width: 100%;
+    background-color: #e0e0e0;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 20px;
+    background-color: #4CAF50;
+    width: 0%;
+    transition: width 0.3s;
+}
+
+/* Style for the options */
+.options {
+    margin: 15px 0;
+}
+
+.option-label {
+    display: block;
+    margin: 8px 0;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.option-label:hover {
+    background-color: #f5f5f5;
+}
+
+/* Style for results */
+.results-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0;
+}
+
+.score-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background-color: #4CAF50;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    margin-right: 20px;
+}
+
+.level-badge {
+    padding: 10px 20px;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+}
+
+.level-beginner {
+    background-color: #FFC107;
+}
+
+.level-intermediate {
+    background-color: #2196F3;
+}
+
+.level-advanced {
+    background-color: #9C27B0;
+}
+
+.question-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log("DOM loaded, initializing IQ test...");
+    
+    // Count and display number of questions
+    const staticQuestions = document.querySelectorAll('.question:not(.dynamic-question)');
+    const dynamicQuestions = document.querySelectorAll('.dynamic-question');
+    const questionCount = staticQuestions.length;
+    
+    document.getElementById('question-count').textContent = questionCount;
+    console.log(`Found ${questionCount} static questions and ${dynamicQuestions.length} dynamic questions`);
+    
+    // Initialize correct answers
+    window.correctAnswers = ["42", "12", "Water", "Some Zorks are Borks", "36"];
+});
+
+// Start the test
+function startTest() {
+    console.log("Start test function called");
+    document.getElementById('test-intro').style.display = 'none';
+    document.getElementById('test-questions').style.display = 'block';
+    
+    // Initialize test variables
+    window.currentQuestion = 0;
+    window.answers = [];
+    window.score = 0;
+    
+    // Show first question
+    showQuestion(0);
+}
+
+// Show a specific question
+function showQuestion(index) {
+    console.log(`Showing question ${index + 1}`);
+    
+    const questions = document.querySelectorAll('.question:not(.dynamic-question)');
+    
+    // Hide all questions
+    questions.forEach(function(el) {
+        el.style.display = 'none';
+    });
+    
+    // Show the current question
+    if (index >= 0 && index < questions.length) {
+        questions[index].style.display = 'block';
+        window.currentQuestion = index;
+        updateProgress();
+    } else {
+        console.error(`Invalid question index: ${index}`);
+    }
+    
+    // Toggle navigation buttons
+    document.querySelector('.prev-question').style.display = (index === 0) ? 'none' : 'inline-block';
+    document.querySelector('.next-question').style.display = (index === questions.length - 1) ? 'none' : 'inline-block';
+    document.querySelector('.submit-test').style.display = (index === questions.length - 1) ? 'inline-block' : 'none';
+}
+
+// Navigate between questions
+function navigateQuestion(direction) {
+    const newIndex = window.currentQuestion + direction;
+    const questionName = `q${window.currentQuestion + 1}`;
+    const selectedOption = document.querySelector(`input[name="${questionName}"]:checked`);
+    
+    if (direction > 0 && !selectedOption) {
+        alert('Please select an answer before proceeding.');
+        return;
+    }
+    
+    if (selectedOption) {
+        window.answers[window.currentQuestion] = selectedOption.value;
+    }
+    
+    showQuestion(newIndex);
+}
+
+// Update progress bar
+function updateProgress() {
+    const questions = document.querySelectorAll('.question:not(.dynamic-question)');
+    const progress = ((window.currentQuestion + 1) / questions.length) * 100;
+    document.getElementById('test-progress').style.width = `${progress}%`;
+}
+
+// Submit the test
+function submitTest() {
+    const questionName = `q${window.currentQuestion + 1}`;
+    const selectedOption = document.querySelector(`input[name="${questionName}"]:checked`);
+    
+    if (!selectedOption) {
+        alert('Please select an answer before submitting.');
+        return;
+    }
+    
+    window.answers[window.currentQuestion] = selectedOption.value;
+    
+    // Calculate score
+    window.score = 0;
+    for (let i = 0; i < window.answers.length; i++) {
+        if (window.answers[i] === window.correctAnswers[i]) {
+            window.score++;
+        }
+    }
+    
+    // Determine level based on score
+    let level;
+    let description;
+    
+    if (window.score > 3) {
+        level = "advanced";
+        description = "You've been placed in the <strong>Advanced Class</strong>. You'll receive detailed explanations with advanced vocabulary.";
+    } else if (window.score === 3) {
+        level = "intermediate";
+        description = "You've been placed in the <strong>Intermediate Class</strong>. You'll receive standard textbook-based explanations.";
+    } else {
+        level = "beginner";
+        description = "You've been placed in the <strong>Beginner Class</strong>. You'll receive simplified explanations for quick understanding.";
+    }
+    
+    // Display results
+    document.getElementById('score-value').textContent = `${window.score}/5`;
+    document.getElementById('level-badge').textContent = level.charAt(0).toUpperCase() + level.slice(1);
+    document.getElementById('level-badge').className = `level-badge level-${level}`;
+    document.getElementById('level-description').innerHTML = description;
+    
+    document.getElementById('test-questions').style.display = 'none';
+    document.getElementById('test-results').style.display = 'block';
+}
+
+// Save results
+function saveResults() {
+    fetch('/api/submit_iq_test', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ score: window.score }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Results saved successfully!');
+            window.location.href = '/student/dashboard';
+        } else {
+            alert('Failed to save results: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while saving the results.');
+    });
+}
+</script>
+{% endblock %}

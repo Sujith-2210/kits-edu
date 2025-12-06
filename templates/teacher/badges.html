@@ -1,0 +1,30 @@
+{% block title %}Assign Badge{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>Assign Badge</h3>
+    </div>
+    <div class="card-body">
+        <form class="form" method="POST" action="{{ url_for('teacher_dashboard') }}">
+            <input type="hidden" name="action" value="badges">
+            <div class="form-group">
+                <label for="student_id">Select Student</label>
+                <select id="student_id" name="student_id" required>
+                    {% for student in students %}
+                    <option value="{{ student }}">{{ student }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="badge_name">Badge Name</label>
+                <input type="text" id="badge_name" name="badge_name" required>
+            </div>
+            <div class="form-group">
+                <label for="badge_desc">Badge Description</label>
+                <textarea id="badge_desc" name="badge_desc" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Assign Badge</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

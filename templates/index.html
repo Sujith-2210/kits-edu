@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1>Welcome to KITS Educational Management System</h1>
+        <p>Your one-stop solution for managing educational content, assessments, and more.</p>
+        <a href="{{ url_for('login') }}" class="btn btn-primary">Login</a>
+    </div>
+</div>
+<div class="features-section">
+    <h2 class="section-title">Our Features</h2>
+    
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <h3>Student Management</h3>
+            <p>Comprehensive student profiles, attendance tracking, and performance analytics.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-book"></i>
+            </div>
+            <h3>Course Management</h3>
+            <p>Organize courses, materials, and resources in one centralized platform.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-clipboard-check"></i>
+            </div>
+            <h3>Test & Assessment</h3>
+            <p>Create, administer, and evaluate tests with automated grading.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <h3>Attendance Tracking</h3>
+            <p>Monitor student attendance with detailed reports and analytics.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h3>Performance Analytics</h3>
+            <p>Visualize student performance with comprehensive analytics and insights.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+            <h3>AI Assistant</h3>
+            <p>Intelligent AI assistant to help students with their learning journey.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

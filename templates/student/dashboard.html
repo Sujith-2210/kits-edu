@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-sidebar">
+        <h3>Student Menu</h3>
+        <ul class="sidebar-menu">
+            <li class="active"><a href="#tests-tab" data-tab="tests-tab"><i class="fas fa-file-alt"></i> Tests</a></li>
+            <li><a href="#results-tab" data-tab="results-tab"><i class="fas fa-chart-bar"></i> Exam Results</a></li>
+            <li><a href="#iq-tab" data-tab="iq-tab"><i class="fas fa-brain"></i> IQ Assessment</a></li>
+            <li><a href="#attendance-tab" data-tab="attendance-tab"><i class="fas fa-calendar-check"></i> Attendance & Badges</a></li>
+            <li><a href="#ai-tab" data-tab="ai-tab"><i class="fas fa-robot"></i> AI Assistant</a></li>
+            <li><a href="#materials-tab" data-tab="materials-tab"><i class="fas fa-book"></i> Subject Materials</a></li>
+            <li><a href="#live-tab" data-tab="live-tab"><i class="fas fa-video"></i> Live Classes</a></li>
+        </ul>
+    </div>
+    
+    <div class="dashboard-content">
+        <div class="dashboard-header">
+            <h2>Student Dashboard</h2>
+            <p>Welcome, {{ session.user_id }}!</p>
+        </div>
+        <div class="tab-contents">
+            <div class="tab-content active" id="tests-tab">
+                {% include 'student/tests.html' %}
+            </div>
+            <div class="tab-content" id="results-tab">
+                {% include 'student/results.html' %}
+            </div>
+            <div class="tab-content" id="iq-tab">
+                {% include 'student/iq_test.html' %}
+            </div>
+            <div class="tab-content" id="attendance-tab">
+                {% include 'student/attendance_badges.html' %}
+            </div>
+            <div class="tab-content" id="ai-tab">
+                {% include 'student/ai_assistant.html' %}
+            </div>
+            <div class="tab-content" id="materials-tab">
+                {% include 'student/subject_materials.html' %}
+            </div>
+            <div class="tab-content" id="live-tab">
+                {% include 'student/live_classes.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Tab switching
+        const tabLinks = document.querySelectorAll('.sidebar-menu a');
+        tabLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all tabs and links
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                document.querySelectorAll('.sidebar-menu li').forEach(item => item.classList.remove('active'));
+                
+                // Add active class to selected tab and link
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+                this.parentElement.classList.add('active');
+            });
+        });
+        
+        // AI Assistant chat functionality
+        const chatMessages = document.getElementById('chat-messages');
+        const userMessageInput = document.getElementById('user-message');
+        const sendMessageButton = document.getElementById('send-message');
+        
+        function addMessage(content, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            const messageParagraph = document.createElement('p');
+            messageParagraph.textContent = content;
+            
+            messageContent.appendChild(messageParagraph);
+            messageDiv.appendChild(messageContent);
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function sendMessage() {
+            const message = userMessageInput.value.trim();
+            
+            if (message) {
+                // Add user message to chat
+                addMessage(message, 'user');
+                
+                // Clear input
+                userMessageInput.value = '';
+                
+                // Send message to server and get response
+                fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message }),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Add AI response to chat
+                        addMessage(data.response, 'ai');
+                    } else {
+                        addMessage('Sorry, I encountered an error. Please try again.', 'system');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    addMessage('Sorry, I encountered an error. Please try again.', 'system');
+                });
+            }
+        }
+        
+        sendMessageButton.addEventListener('click', sendMessage);
+        
+        userMessageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Enhanced chat functionality
+        function addMessage(content, type, isLoading = false) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            if (isLoading) {
+                messageContent.innerHTML = `
+                    <div class="typing-indicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                `;
+            } else {
+                // Convert markdown to HTML (basic implementation)
+                const formatted = content
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/\n/g, '<br>');
+                messageContent.innerHTML = formatted;
+            }
+            
+            messageDiv.appendChild(messageContent);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return messageDiv;
+        }
+        
+        function sendMessage() {
+            const userMessageInput = document.getElementById('user-message');
+            const message = userMessageInput.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            userMessageInput.value = '';
+            
+            // Add loading message
+            const loadingMessage = addMessage('', 'ai', true);
+            
+            // Send to server
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ message: message }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Remove loading message
+                loadingMessage.remove();
+                
+                if (data.success) {
+                    // Add AI response
+                    addMessage(data.response, 'ai');
+                } else {
+                    addMessage('Sorry, I encountered an error: ' + data.message, 'system');
+                }
+            })
+            .catch(error => {
+                loadingMessage.remove();
+                addMessage('Sorry, I encountered an error. Please try again.', 'system');
+                console.error('Error:', error);
+            });
+        }
+        
+        // Initialize chat UI
+        const chatForm = document.getElementById('chat-form');
+        userMessageInput = document.getElementById('user-message');
+        sendMessageButton = document.getElementById('send-message');
+        
+        if (chatForm) {
+            chatForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                sendMessage();
+            });
+        }
+        
+        if (userMessageInput) {
+            userMessageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+        
+        if (sendMessageButton) {
+            sendMessageButton.addEventListener('click', sendMessage);
+        }
+    });
+</script>
+{% endblock %}

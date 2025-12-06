@@ -1,0 +1,33 @@
+{% block title %}Upload Test{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>Upload Test Questions</h3>
+    </div>
+    <div class="card-body">
+        <form class="form" method="POST" enctype="multipart/form-data" action="{{ url_for('teacher_dashboard') }}">
+            <input type="hidden" name="action" value="upload_test">
+            <div class="form-group">
+                <label for="test_id">Test ID</label>
+                <input type="text" id="test_id" name="test_id" required>
+            </div>
+
+            <div class="form-group">
+                <label for="concept">Concept</label>
+                <input type="text" id="concept" name="concept" required>
+            </div>
+
+            <div class="form-group">
+                <label for="qa_file">Questions File (CSV)</label>
+                <input type="file" id="qa_file" name="qa_file" accept=".csv" required>
+                <small class="form-text text-muted">
+                    CSV format: question_no,question,option_a,option_b,option_c,option_d,answer
+                </small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Upload Test</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

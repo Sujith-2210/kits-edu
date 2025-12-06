@@ -1,0 +1,38 @@
+<div class="card">
+    <div class="card-header">
+        <h3>Subject Materials</h3>
+    </div>
+    <div class="card-body">
+        {% if subject_materials %}
+        <div class="materials-grid">
+            {% for material in subject_materials %}
+            <div class="material-card">
+                <div class="material-header">
+                    <h4>{{ material.subject_name }}</h4>
+                    <span class="material-id">{{ material.subject_id }}</span>
+                </div>
+                <div class="material-body">
+                    <p>Teacher: {{ material.teacher_id }}</p>
+                    <div class="material-actions">
+                        {% if material.video_url %}
+                        <a href="{{ material.video_url }}" target="_blank" class="btn btn-sm btn-primary">
+                            <i class="fas fa-video"></i> Watch Video
+                        </a>
+                        {% endif %}
+                        {% if material.document_url %}
+                        <a href="{{ material.document_url }}" target="_blank" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-file-pdf"></i> View Document
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <p>No subject materials available.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>

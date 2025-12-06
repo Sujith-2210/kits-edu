@@ -1,0 +1,29 @@
+{% block title %}View Students{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>View Students</h3>
+    </div>
+    <div class="card-body">
+        <!-- Table of students -->
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Student ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ student }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

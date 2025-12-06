@@ -1,0 +1,88 @@
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3>Attendance</h3>
+            </div>
+            <div class="card-body">
+                {% if attendance %}
+                <div class="attendance-stats">
+                    <div class="stat-item">
+                        <h4>Total Days</h4>
+                        <div class="stat-value">{{ attendance|length }}</div>
+                    </div>
+                    <div class="stat-item">
+                        <h4>Present Days</h4>
+                        <div class="stat-value">{{ attendance|selectattr('status', 'equalto', 'Present')|list|length }}</div>
+                    </div>
+                    <div class="stat-item">
+                        <h4>Attendance %</h4>
+                        <div class="stat-value">
+                            {% set present = attendance|selectattr('status', 'equalto', 'Present')|list|length %}
+                            {% set total = attendance|length %}
+                            {% if total > 0 %}
+                                {{ (present / total * 100)|round(1) }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in attendance %}
+                            <tr>
+                                <td>{{ record.date }}</td>
+                                <td>
+                                    <span class="status-badge status-{{ record.status|lower }}">{{ record.status }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <p>No attendance records found.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3>Badges</h3>
+            </div>
+            <div class="card-body">
+                {% if badges %}
+                <div class="badge-count">
+                    <h4>Total Badges</h4>
+                    <div class="count-circle">{{ badges|length }}</div>
+                </div>
+                <div class="badges-grid">
+                    {% for badge in badges %}
+                    <div class="badge-item">
+                        <div class="badge-icon"><i class="fas fa-award"></i></div>
+                        <h4>{{ badge.badge_name }}</h4>
+                        <p>{{ badge.badge_desc }}</p>
+                        <small>Earned on: {{ badge.date_earned }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <p>No badges earned yet. Complete activities to earn badges!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

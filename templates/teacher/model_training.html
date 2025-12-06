@@ -1,0 +1,93 @@
+{% block title %}Model Training{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>Handwriting Model Training</h3>
+    </div>
+    <div class="card-body">
+        <form class="form" method="POST" action="{{ url_for('teacher_dashboard') }}">
+            <input type="hidden" name="action" value="train_model">
+            <div class="form-group">
+                <label for="student_id">Student ID</label>
+                <input type="text" id="student_id" name="student_id" required 
+                       placeholder="Enter student ID to train model for">
+            </div>
+            <div class="alert alert-info">
+                <p><i class="fas fa-info-circle"></i> Make sure handwriting samples are available in the Dataset/images folder before training.</p>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-cog"></i> Train Model
+            </button>
+        </form>
+
+        <!-- Training Status -->
+        <div id="training-status" class="mt-4" style="display: none;">
+            <div class="progress">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+            </div>
+            <p class="text-center mt-2" id="status-text">Initializing training...</p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="training-results" class="mt-4" style="display: none;">
+            <h4>Training Results</h4>
+            <div class="results-content">
+                <p>Model accuracy: <span id="model-accuracy">-</span></p>
+                <p>Model loss: <span id="model-loss">-</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const statusDiv = document.getElementById('training-status');
+    const resultsDiv = document.getElementById('training-results');
+    const progressBar = document.querySelector('.progress-bar');
+    const statusText = document.getElementById('status-text');
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const studentId = document.getElementById('student_id').value;
+        statusDiv.style.display = 'block';
+        
+        // Start training process
+        fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                student_id: studentId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update progress and status
+                progressBar.style.width = '100%';
+                statusText.textContent = 'Training completed successfully!';
+                
+                // Show results
+                resultsDiv.style.display = 'block';
+                document.getElementById('model-accuracy').textContent = data.accuracy;
+                document.getElementById('model-loss').textContent = data.loss;
+            } else {
+                statusText.textContent = 'Error: ' + data.message;
+                statusText.style.color = 'red';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            statusText.textContent = 'An error occurred during training';
+            statusText.style.color = 'red';
+        });
+    });
+});
+</script>
+{% endblock %}

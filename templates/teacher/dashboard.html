@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar Menu (tab-style navigation) -->
+    <div class="dashboard-sidebar">
+        <h3>Teacher Menu</h3>
+        <ul class="sidebar-menu">
+            <li class="active"><a href="#view-students" data-tab="view-students"><i class="fas fa-users"></i> View Students</a></li>
+            <li><a href="#add-student" data-tab="add-student"><i class="fas fa-user-plus"></i> Add Student</a></li>
+            <li><a href="#model-training" data-tab="model-training"><i class="fas fa-cogs"></i> Model Training</a></li>
+            <li><a href="#handwriting-verification" data-tab="handwriting-verification"><i class="fas fa-pen"></i> Handwriting Verification</a></li>
+            <li><a href="#track-students" data-tab="track-students"><i class="fas fa-chart-line"></i> Track Students</a></li>
+            <li><a href="#upload-test" data-tab="upload-test"><i class="fas fa-file-upload"></i> Upload Test</a></li>
+            <li><a href="#upload-materials" data-tab="upload-materials"><i class="fas fa-book-open"></i> Upload Materials</a></li>
+            <li><a href="#live-class" data-tab="live-class"><i class="fas fa-video"></i> Create Live Class</a></li>
+            <li><a href="#attendance" data-tab="attendance"><i class="fas fa-calendar-check"></i> Assign Attendance</a></li>
+            <li><a href="#badges" data-tab="badges"><i class="fas fa-award"></i> Assign Badge</a></li>
+        </ul>
+    </div>
+    <!-- Main Content (each tab content is included from separate HTML files) -->
+    <div class="dashboard-content">
+        <div class="dashboard-header">
+            <h2>Teacher Dashboard</h2>
+            <p>Welcome, {{ session.user_id }}!</p>
+        </div>
+        <div class="tab-contents">
+
+            <div id="view-students" class="tab-content active">
+                {% include 'teacher/view_students.html' %}
+            </div>
+
+            <div id="add-student" class="tab-content">
+                {% include 'teacher/add_student.html' %}
+            </div>
+
+            <div id="model-training" class="tab-content">
+                {% include 'teacher/model_training.html' %}
+            </div>
+
+            <div id="handwriting-verification" class="tab-content">
+                {% include 'teacher/handwriting_verification.html' %}
+            </div>
+
+            <div id="track-students" class="tab-content">
+                {% include 'teacher/track_students.html' %}
+            </div>
+
+            <div id="upload-test" class="tab-content">
+                {% include 'teacher/upload_test.html' %}
+            </div>
+
+            <div id="upload-materials" class="tab-content">
+                {% include 'teacher/subject_materials_upload.html' %}
+            </div>
+
+            <div id="live-class" class="tab-content">
+                {% include 'teacher/live_class_form.html' %}
+            </div>
+
+            <div id="attendance" class="tab-content">
+                {% include 'teacher/attendance.html' %}
+            </div>
+
+            <div id="badges" class="tab-content">
+                {% include 'teacher/badges.html' %}
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabLinks = document.querySelectorAll('.sidebar-menu a');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            tabLinks.forEach(l => l.parentElement.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+            this.parentElement.classList.add('active');
+            const tabId = this.getAttribute('data-tab');
+            document.getElementById(tabId).classList.add('active');
+        });
+    });
+});
+</script>
+{% endblock %}
